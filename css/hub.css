@@ -154,3 +154,7 @@
 .hub-tools a {
   color: inherit;
 }
+
+.hub-card-weather {
+  --accent: #2e7d32;
+}
