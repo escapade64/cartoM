@@ -15,10 +15,16 @@
 <body class="sf-body">
   <header class="app-header">
     <h1><a class="hub-link" href="hub.html">Hub</a> SpringFever</h1>
-    <p class="last-update">Funboard — créneaux favorables sur 14 jours (Open-Meteo)</p>
+    <p class="last-update">Fenêtres météo favorables sur 14 jours (Open-Meteo)</p>
   </header>
 
   <main class="sf">
+    <div class="sf-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-funboard" data-tab="funboard" aria-selected="true">Funboard</button>
+      <button type="button" role="tab" id="tab-ski" data-tab="ski" aria-selected="false">Ski de rando</button>
+    </div>
+
+    <section id="panel-funboard" role="tabpanel">
     <nav id="spot-selector" aria-label="Spots"></nav>
 
     <form id="criteria-form">
@@ -39,11 +45,45 @@
 
     <div id="status"></div>
     <div id="results"></div>
+    </section>
+
+    <section id="panel-ski" role="tabpanel" hidden>
+      <form id="ski-form">
+        <label class="ski-place-label">
+          Lieu (CartoPy)
+          <select id="ski-place"></select>
+        </label>
+        <label>Neige au sol min (cm)<input type="number" id="ski-min_snow_cm" min="0" step="5" inputmode="numeric" /></label>
+        <label>Vent max (km/h)<input type="number" id="ski-max_wind_kmh" min="0" step="5" inputmode="numeric" /></label>
+        <label>Précip. max 8 h–16 h (mm)<input type="number" id="ski-max_precip_mm" min="0" step="0.5" inputmode="decimal" /></label>
+        <label>Nuages max (%)<input type="number" id="ski-max_cloud_pct" min="0" max="100" step="10" inputmode="numeric" /></label>
+        <label>Isotherme 0 °C max (m)<input type="number" id="ski-max_freezing_m" min="0" step="100" inputmode="numeric" /></label>
+        <button type="submit">Actualiser</button>
+      </form>
+      <div id="ski-status"></div>
+      <div id="ski-results"></div>
+      <p class="sf-note">Journée évaluée de 8 h à 16 h. Indications météo seulement : consulter le bulletin d’estimation du risque d’avalanche (BERA) avant toute sortie.</p>
+    </section>
   </main>
 
   <script src="js/springfever/config.js"></script>
   <script src="js/springfever/weather.js"></script>
   <script src="js/springfever/criteria.js"></script>
   <script src="js/springfever/app.js"></script>
+  <script type="module">
+    import { startSki } from './js/springfever/ski.js';
+    const tabs = document.querySelectorAll('.sf-tabs [data-tab]');
+    function show(name) {
+      for (const t of tabs) {
+        const on = t.dataset.tab === name;
+        t.setAttribute('aria-selected', String(on));
+        document.getElementById(`panel-${t.dataset.tab}`).hidden = !on;
+      }
+      if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+      if (name === 'ski') startSki();
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+    show(location.hash === '#ski' ? 'ski' : 'funboard');
+  </script>
 </body>
 </html>
