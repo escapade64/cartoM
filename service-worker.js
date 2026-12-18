@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartom-shell-v64';
+const CACHE_NAME = 'cartom-shell-v65';
 
 const PRECACHE_URLS = [
   './',
@@ -62,6 +62,12 @@ const NETWORK_FIRST_SUFFIXES = [
   '/js/navlines.js',
   '/data/tidedata.json',
   '/js/places-store.js',
+  '/springfever.html',
+  '/js/springfever/config.js',
+  '/js/springfever/weather.js',
+  '/js/springfever/criteria.js',
+  '/js/springfever/app.js',
+  '/css/springfever.css',
   '/js/cartopy.js',
   '/js/cartopy-edit.js',
   '/css/cartopy.css',

@@ -20,6 +20,7 @@ const LEGACY_STATIC = [
   'oscar3d.html',
   'rocheren8-3d.html',
   'tahiti3d.html',
+  'springfever.html',
   'manifest.json',
   'service-worker.js',
   'css',

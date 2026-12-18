@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SpringFever – Fenêtres météo outdoor</title>
+  <meta name="description" content="Créneaux météo favorables pour le funboard, à partir des prévisions Open-Meteo." />
+  <meta name="theme-color" content="#14213d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/springfever.css" />
+</head>
+<body class="sf-body">
+  <header class="app-header">
+    <h1><a class="hub-link" href="hub.html">Hub</a> SpringFever</h1>
+    <p class="last-update">Funboard — créneaux favorables sur 14 jours (Open-Meteo)</p>
+  </header>
+
+  <main class="sf">
+    <nav id="spot-selector" aria-label="Spots"></nav>
+
+    <form id="criteria-form">
+      <label>
+        Vent min (nœuds)
+        <input type="number" id="min_speed" value="15" min="0" step="1" inputmode="numeric" />
+      </label>
+      <label>
+        Direction (°, 0=N, 90=E, 180=S, 270=O)
+        <input type="number" id="direction_center" value="270" min="0" max="360" step="1" inputmode="numeric" />
+      </label>
+      <label>
+        Tolérance (± °)
+        <input type="number" id="tolerance" value="30" min="0" max="180" step="1" inputmode="numeric" />
+      </label>
+      <button type="submit">Actualiser</button>
+    </form>
+
+    <div id="status"></div>
+    <div id="results"></div>
+  </main>
+
+  <script src="js/springfever/config.js"></script>
+  <script src="js/springfever/weather.js"></script>
+  <script src="js/springfever/criteria.js"></script>
+  <script src="js/springfever/app.js"></script>
+</body>
+</html>
