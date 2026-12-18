@@ -354,3 +354,19 @@ select option {
 .activity-tag {
   font-weight: 600;
 }
+
+.friend-add {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.friend-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.friend-add button {
+  margin-top: 0;
+  flex: 0 0 auto;
+}

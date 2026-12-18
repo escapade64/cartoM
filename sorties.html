@@ -93,9 +93,15 @@
           <input id="f-route" name="route" type="text" list="routes-list" />
           <datalist id="routes-list"></datalist>
 
-          <label for="f-friends">Avec <small>(noms séparés par des virgules)</small></label>
-          <input id="f-friends" name="friends" type="text" list="friends-list" />
-          <datalist id="friends-list"></datalist>
+          <fieldset>
+            <legend>Avec <small>(touche un prénom pour le choisir)</small></legend>
+            <div id="friend-chips" class="chips"></div>
+            <div class="friend-add">
+              <input id="f-friend-new" type="text" list="friends-list" placeholder="Ajouter un participant" aria-label="Ajouter un participant" autocomplete="off" />
+              <button id="friend-add-btn" type="button">+ Ajouter</button>
+            </div>
+            <datalist id="friends-list"></datalist>
+          </fieldset>
 
           <label for="f-gear">Matériel <small>(noms séparés par des virgules)</small></label>
           <input id="f-gear" name="gear" type="text" list="gear-list" />
