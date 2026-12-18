@@ -76,7 +76,7 @@ async function fetchElevationIGN(lat, lon) {
   const data = await resp.json();
   const z = data.elevations && data.elevations[0] && data.elevations[0].z;
   if (typeof z !== 'number' || z <= -9999) return null; // hors couverture France
-  return Math.round(z * 10) / 10;
+  return Math.round(z); // arrondi au mètre
 }
 
 async function fetchElevationOpenMeteo(lat, lon) {

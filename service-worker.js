@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartom-shell-v66';
+const CACHE_NAME = 'cartom-shell-v67';
 
 const PRECACHE_URLS = [
   './',
