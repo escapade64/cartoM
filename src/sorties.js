@@ -171,6 +171,7 @@ const state = {
   newPlaceLatLng: null, // point touché sur la carte pour créer un lieu
   fieldDraft: {}, // valeurs saisies conservées quand on change d'activité
   outings: [], // dernière liste affichée (sert à pré-remplir le formulaire d'édition)
+  selectedFriends: [], // prénoms cochés dans le formulaire (dans l'ordre de sélection)
   editing: null, // { id, friendIds, gearIds, extra } quand une sortie est en cours de modification
 };
 
@@ -268,6 +269,52 @@ function renderOutings(outings) {
 async function refreshOutings() {
   state.outings = await loadOutings();
   renderOutings(state.outings);
+  renderFriendChips();
+}
+
+// ------------------------------------------------------------------ participants
+const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+// Prénoms connus, du plus fréquent au moins fréquent (puis alphabétique), suivis des
+// prénoms ajoutés dans ce formulaire mais pas encore enregistrés.
+function friendChipNames() {
+  const count = new Map();
+  for (const o of state.outings) for (const id of o.friendIds || []) count.set(id, (count.get(id) || 0) + 1);
+  const known = state.friends
+    .slice()
+    .sort((a, b) => (count.get(b.id) || 0) - (count.get(a.id) || 0) || a.name.localeCompare(b.name, 'fr'))
+    .map((f) => f.name);
+  const extra = state.selectedFriends.filter((n) => !known.some((k) => sameName(k, n)));
+  return [...known, ...extra];
+}
+
+function isFriendSelected(name) {
+  return state.selectedFriends.some((n) => sameName(n, name));
+}
+
+function renderFriendChips() {
+  $('friend-chips').innerHTML = friendChipNames()
+    .map(
+      (n) => `<label class="chip"><input type="checkbox" value="${escapeHtml(n)}"${isFriendSelected(n) ? ' checked' : ''} /><span>${escapeHtml(n)}</span></label>`
+    )
+    .join('');
+}
+
+function setSelectedFriends(names) {
+  state.selectedFriends = uniqueNames(names.join(','));
+  renderFriendChips();
+}
+
+function addFriendFromInput() {
+  const input = $('f-friend-new');
+  const names = uniqueNames(input.value);
+  input.value = '';
+  for (const name of names) {
+    // Prénom déjà connu : on reprend sa graphie existante.
+    const existing = state.friends.find((f) => sameName(f.name, name))?.name || name;
+    if (!isFriendSelected(existing)) state.selectedFriends.push(existing);
+  }
+  renderFriendChips();
 }
 
 // Noms séparés par des virgules, sans doublon (casse ignorée, première graphie conservée).
@@ -325,7 +372,8 @@ function readForm(form) {
   payload.extra = extra;
   return {
     routeName: String(fd.get('route')).trim(),
-    friendNames: uniqueNames(fd.get('friends')),
+    // Prénoms cochés + éventuel prénom tapé sans avoir cliqué « Ajouter ».
+    friendNames: uniqueNames([...state.selectedFriends, $('f-friend-new').value].join(',')),
     gearNames: uniqueNames(fd.get('gear')),
     payload,
   };
@@ -446,6 +494,7 @@ function resetForm(form) {
   form.elements.date.value = todayIso();
   state.fieldDraft = {};
   renderActivityFields(form);
+  setSelectedFriends([]);
   hideNewPlace();
   setSelectedPlace(null);
   focusMap(form);
@@ -480,7 +529,8 @@ function startEditing(form, outing) {
   el.title.value = outing.title;
   el.route.value = outing.routeName || '';
   el.start_point.value = outing.start_point || '';
-  el.friends.value = (outing.friendNames || []).join(', ');
+  el['f-friend-new'].value = '';
+  setSelectedFriends(outing.friendNames || []);
   el.gear.value = (outing.gearNames || []).join(', ');
   el.notes.value = outing.notes || '';
   setSelectedPlace(state.places.find((p) => p.id === outing.start_place_id) || null);
@@ -495,6 +545,21 @@ function initForm() {
   renderActivityChips();
   $('np-category').innerHTML = CATEGORY_ORDER.map((c) => `<option value="${c}">${escapeHtml(categoryLabel(c))}</option>`).join('');
   resetForm(form);
+
+  $('friend-chips').addEventListener('change', (e) => {
+    const name = e.target.value;
+    if (e.target.checked) {
+      if (!isFriendSelected(name)) state.selectedFriends.push(name);
+    } else {
+      state.selectedFriends = state.selectedFriends.filter((n) => !sameName(n, name));
+    }
+  });
+  $('friend-add-btn').addEventListener('click', addFriendFromInput);
+  $('f-friend-new').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // Entrée ajoute le participant au lieu d'enregistrer la sortie
+    addFriendFromInput();
+  });
 
   $('activity-chips').addEventListener('change', () => {
     renderActivityFields(form);
