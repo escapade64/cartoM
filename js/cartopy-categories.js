@@ -12,8 +12,9 @@ const CATEGORIES = {
   priere: { label: 'Lieu de prière', color: '#7b1fa2', badge: '+' },
   surf: { label: 'Spot de surf', color: '#0277bd', badge: 'Su' },
   windsurf: { label: 'Spot de windsurf', color: '#00897b', badge: 'W' },
+  restaurant: { label: 'Restaurant', color: '#c62828', badge: '🍴' },
 };
 
-const CATEGORY_ORDER = ['parking', 'col', 'sommet', 'refuge', 'cabane', 'bivouac', 'priere', 'surf', 'windsurf'];
+const CATEGORY_ORDER = ['parking', 'col', 'sommet', 'refuge', 'cabane', 'bivouac', 'priere', 'surf', 'windsurf', 'restaurant'];
 
 export { CATEGORIES, CATEGORY_ORDER };
