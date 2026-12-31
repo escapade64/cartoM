@@ -510,6 +510,21 @@ let loadedPointIds = new Set(cartopyData.map((p) => p.id));
 let loadedSegmentIds = new Set(segmentsData.map((s) => s.id));
 
 publishAllBtn.addEventListener('click', async () => {
+  // La base refuse un repère sans nom : on le signale et on l'ouvre plutôt que
+  // d'afficher l'erreur technique « places_name_check ».
+  const unnamed = cartopyData.filter((p) => !String(p.name ?? '').trim());
+  if (unnamed.length) {
+    const first = unnamed[0];
+    const label = CATEGORIES[first.category]?.label || first.category;
+    publishAllStatus.textContent =
+      unnamed.length === 1
+        ? `Non enregistré : un repère « ${label} » n'a pas de nom. Donne-lui un nom puis réessaie.`
+        : `Non enregistré : ${unnamed.length} repères n'ont pas de nom (le premier est ouvert). Donne-leur un nom puis réessaie.`;
+    selectItem(first);
+    map.setView([first.lat, first.lon], Math.max(map.getZoom(), 14));
+    editorPanel.querySelector('input')?.focus();
+    return;
+  }
   publishAllBtn.disabled = true;
   publishAllStatus.textContent = 'Enregistrement…';
   try {
